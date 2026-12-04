@@ -68,54 +68,8 @@ input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px
 #sheet.on{transform:none}#cl{flex:1;overflow-y:auto}
 #toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
 #toast.on{opacity:1}
-/* Laptop Layout: Description on the Left, Video on the Right */
-@media (min-width: 768px) {
-  .video-card {
-    display: flex;
-    flex-direction: row-reverse; /* Moves the 2nd item (description) to the left */
-    justify-content: center;
-    align-items: flex-end;       /* Aligns text with the bottom of the video */
-    gap: 24px;                   /* Space between description and video */
-    width: 100%;
-    height: 100vh;
-    padding: 20px;
-    box-sizing: border-box;
-  }
-
-  .video-description {
-    position: static !important; /* Removes mobile bottom-overlay positioning */
-    width: 300px;
-    max-height: 80vh;
-    overflow-y: auto;
-    color: #ffffff;
-    text-align: left;
-    padding-bottom: 16px;
-  }
-
-  .video-box {
-    height: 85vh;
-    aspect-ratio: 9 / 16;
-  }
-}
-
-
-
 </style></head><body>
-<div class="video-card">
-  <!-- Video stays first in HTML so mobile view stays normal -->
-  <div class="video-box">
-    <iframe src="YOUR_VIDEO_URL" frameborder="0" allowfullscreen></iframe>
-  </div>
-
-  <!-- Description sits second in HTML, but moves left on laptops -->
-  <div class="video-description">
-    <h3>@creator_handle</h3>
-    <p>Your video caption and #shorts tags go here.</p>
-  </div>
-</div>
-
-  
-  <div id="app" data-v="home">
+<div id="app" data-v="home">
  <div class="view on" id="v-home"><div class="top"><button data-tab="fy" class="on">For You</button><button data-tab="fl">Following</button></div><div id="feed"></div><div id="pbar"><i></i></div><button id="mute"></button><button id="srch">⌕</button><div id="pz"></div><div class="rail" id="rail"></div></div>
  <div class="view" id="v-disc"><div class="pad"><div class="sbar"><span id="qi"></span><input id="q" placeholder="Search" autocomplete="off"><button id="qx" hidden>✕</button></div><div class="chips" id="chips"></div><div id="trend"></div><div class="grid" id="dgrid"></div></div></div>
  <div class="view" id="v-new"><div class="pad"><h2>Create a short</h2><div class="prev"><canvas id="pc" width="270" height="480"></canvas><video id="pvid" playsinline muted loop style="display:none"></video></div>
