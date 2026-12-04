@@ -158,6 +158,8 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
+requestAnimationFrame(loop);
+
 
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 function like(s,force){if(force&&st.liked[s.id])return;st.liked[s.id]=!st.liked[s.id];if(!st.liked[s.id])delete st.liked[s.id];save();renderFeedKeep()}
