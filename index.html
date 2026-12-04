@@ -358,7 +358,7 @@ async function loadYouTubeShorts(query = 'trending shorts') {
       const handle = (v.channel || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'creator';
       if (!(handle in U)) U[handle] = (i * 55) % 360;
      return {id:'yt_'+v.videoId,yt:v.videoId,isShort:/#shorts?\b/i.test(v.title),thumb:v.thumbnail,u:handle,cap:decodeEntities(v.title)+' #shorts',sty:STY[i%STY.length],hue:U[handle],likes:1200+i*340,cm:new Array(),cc:24+i*5};
-
+    });
 
     S = [...ytShorts, ...S];
     renderFeed();
