@@ -301,27 +301,31 @@ $('#rail').onclick=e=>{
 $('#pf').onclick=e=>{const a=e.target.closest('[data-act]');if(!a)return;const u=$('#pf').dataset.u;if(a.dataset.act==='back')go('home');if(a.dataset.act==='pf'){if(st.fol[u])delete st.fol[u];else st.fol[u]=1;save();openProf(u)}};
 function resetNew(){nvid=null;const v=$('#pvid');v.removeAttribute('src');v.style.display='none';$('#pc').style.display='';$('#nsty').style.display='';$('#nhue').style.display='';$('#nfile').value=''}
 $('#nfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>30e6)return toast('Max 30 MB');const r=new FileReader();r.onload=()=>{nvid=r.result;const v=$('#pvid');v.src=nvid;v.style.display='block';v.play().catch(()=>{});$('#pc').style.display='none';$('#nsty').style.display='none';$('#nhue').style.display='none';toast('Video ready')};r.readAsDataURL(f)};
-const API_BASE = 'https://YOUR_RENDER_BACKEND_URL';
+const API_BASE = 'https://naivora-v3q6.onrender.com';
 
-async function loadYouTubeShorts(query = 'shorts trending') {
+async function loadYouTubeShorts(query = 'trending shorts') {
   try {
-    const res = await fetch(`${API_BASE}/api/youtube/search?q=${encodeURIComponent(query)}`);
+    const res = await fetch(API_BASE + '/api/youtube/search?q=' + encodeURIComponent(query));
     const data = await res.json();
     if (!data.success || !Array.isArray(data.videos)) return;
 
-    const ytShorts = data.videos.map((v, i) => ({
-      id: 'yt_' + v.videoId,
-      yt: v.videoId,
-      u: (v.channel || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'creator',
-      cap: v.title + ' #shorts',
-      sty: STY[i % STY.length],
-      hue: (i * 55) % 360,
-      likes: 1200 + i * 340,
-      cm: [],
-      cc: 24 + i * 5
-    }));
+    const ytShorts = data.videos.map((v, i) => {
+      const handle = (v.channel || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'creator';
+      if (!(handle in U)) U[handle] = (i * 55) % 360;
+      return {
+        id: 'yt_' + v.videoId,
+        yt: v.videoId,
+        thumb: v.thumbnail,
+        u: handle,
+        cap: decodeEntities(v.title) + ' #shorts',
+        sty: STY[i % STY.length],
+        hue: U[handle],
+        likes: 1200 + i * 340,
+        cm: [],
+        cc: 24 + i * 5
+      };
+    });
 
-    // Replace canvas demos or put YouTube Shorts at the top of the feed
     S = [...ytShorts, ...S];
     renderFeed();
   } catch (err) {
@@ -330,8 +334,7 @@ async function loadYouTubeShorts(query = 'shorts trending') {
   }
 }
 
-// Call it when the app starts
-loadYouTubeShorts('funny shorts');
+loadYouTubeShorts('trending shorts');
 
  renderFeed();
 </script></body></html>
