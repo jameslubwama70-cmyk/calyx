@@ -126,7 +126,7 @@ let tab='fy',active=null,paused=false,T0=performance.now(),cur=null;
 function card(s){
   const h=U[s.u]??260,L=st.liked[s.id],SV=st.saved&&st.saved[s.id],lk=s.likes+(L?1:0),tg=esc(s.cap).replace(/#\w+/g,m=>`<b class="tg" data-act="tag" data-t="${m}">${m}</b>`);
   const media = s.yt
-    ? `<iframe src="https://youtube.com{esc(s.yt)}?autoplay=1&mute=1&loop=1&playlist=${esc(s.yt)}&controls=0&playsinline=1&rel=0" style="width:100%;height:100%;border:0;pointer-events:none" allow="autoplay; encrypted-media"></iframe>`
+    ? `<iframe src="https://youtube.com{esc(s.yt)}?autoplay=1&mute=${muted?1:0}&loop=1&playlist=${esc(s.yt)}&controls=0&playsinline=1&rel=0" style="width:100%;height:100%;border:0;pointer-events:none" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
     : (s.vid
         ? `<video src="${s.vid}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`
         : '<canvas width="270" height="480"></canvas>');
@@ -134,6 +134,7 @@ function card(s){
     <div class="info"><div class="ch" data-act="prof"><div class="av" style="background:hsl(${h},60%,45%)">${esc(s.u[0].toUpperCase())}</div><b>@${esc(s.u)}</b></div><p>${tg}</p><small>♫ original sound – ${esc(s.u)}</small></div>
     <div class="rail"><button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(lk)}</button><button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button><button data-act="save" class="${SV?'saved':''}"><i>${I.save}</i>${SV?'Saved':'Save'}</button><button data-act="share"><i>${I.share}</i>Share</button><button data-act="remix"><i>${I.remix}</i>Remix</button><div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div></div></section>`;
 }
+
 
 return `<section class="card" data-id="${s.id}">${s.vid?`<video src="${s.vid}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`:'<canvas width="270" height="480"></canvas>'}<div class="shade"></div>
 <div class="info"><div class="ch" data-act="prof"><div class="av" style="background:hsl(${h},60%,45%)">${esc(s.u[0].toUpperCase())}</div><b>@${esc(s.u)}</b></div><p>${tg}</p><small>♫ original sound – ${esc(s.u)}</small></div>
@@ -158,15 +159,82 @@ else tapT=setTimeout(()=>{paused=!paused;sound()},300);lastTap=now});
 $$('.top button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.top button').forEach(x=>x.classList.toggle('on',x===b));renderFeed()});
 function openCm(s){cur=s;$('#ct').textContent=(s.cc+(st.cm[s.id]||[]).length)+' comments';$('#cl').innerHTML=[...s.cm,...(st.cm[s.id]||[])].map(c=>`<div class="row"><div class="av" style="background:hsl(${U[c.u]??260},55%,45%)">${esc(c.u[0].toUpperCase())}</div><p><b>@${esc(c.u)}</b><br>${esc(c.t)}</p></div>`).join('');$('#sheet').classList.add('on')}
 $('#sheet').addEventListener('click',e=>{const a=e.target.dataset.act;if(a==='close')$('#sheet').classList.remove('on');if(a==='send'){const v=$('#ci').value.trim();if(!v)return;(st.cm[cur.id]=st.cm[cur.id]||[]).push({u:'you',t:v});$('#ci').value='';save();openCm(cur);renderFeedKeep()}});
-function thumb(s,i){return `<div class="th" data-i="${s.id}"><canvas width="90" height="160" data-s="${s.id}"></canvas><span>♥ ${fmt(s.likes+(st.liked[s.id]?1:0))}</span></div>`}
-function paintThumbs(root){root.querySelectorAll('canvas[data-s]').forEach(c=>paint(c,S.find(x=>x.id==c.dataset.s),2))}
-let tag='';function disc(){const q=$('#q').value.toLowerCase();const tags=[...new Set(S.flatMap(s=>s.cap.match(/#\w+/g)||[]))];
-$('#chips').innerHTML=['All',...tags].map(t=>`<button class="chip ${(t==='All'&&!tag)||t===tag?'on':''}" data-t="${t}">${t}</button>`).join('');
-const l=S.filter(s=>(!tag||s.cap.includes(tag))&&(!q||(s.cap+s.u).toLowerCase().includes(q)));const cnt={};S.forEach(s=>(s.cap.match(/#\w+/g)||[]).forEach(t=>cnt[t]=(cnt[t]||0)+s.likes));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,5),us=Object.keys(U).filter(u=>q&&u.includes(q)),home=!q&&!tag;
-$('#trend').innerHTML=(home?'<b class="sec">Trending</b>'+top.map(t=>`<div class="tr" data-t="${t}">${I.search}<span>${t}</span><em>${fmt(cnt[t])}</em></div>`).join('')+'<b class="sec">Explore</b>':'')+us.map(u=>`<div class="row" data-u="${u}" style="cursor:pointer"><div class="av" style="background:hsl(${U[u]},55%,45%)">${u[0].toUpperCase()}</div><p><b>@${u}</b><br><small>${fmt(S.filter(s=>s.u===u).reduce((a,s)=>a+s.likes,0))} likes</small></p></div>`).join('');$('#qx').hidden=!q;
-$('#dgrid').innerHTML=l.map(thumb).join('')||'<p style="color:var(--mut)">No results.</p>';paintThumbs($('#dgrid'))}
-$('#q').oninput=disc;$('#chips').onclick=e=>{const t=e.target.dataset.t;if(t){tag=t==='All'?'':t;disc()}};
-function openShort(id){go('home');tab='fy';$$('.top button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='fy'));renderFeed();const k=$$('.card').findIndex(c=>c.dataset.id==id);if(k>=0)goTo(k,true)}
+
+ function decodeEntities(str){
+  const t = document.createElement('textarea');
+  t.innerHTML = str || '';
+  return t.value;
+}
+
+function thumb(s){
+  if (s.thumb) {
+    return `<div class="th" data-i="${s.id}"><img src="${esc(s.thumb)}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="right:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(decodeEntities(s.cap))}</span></div>`;
+  }
+  return `<div class="th" data-i="${s.id}"><canvas width="90" height="160" data-s="${s.id}"></canvas><span>♥ ${fmt(s.likes+(st.liked[s.id]?1:0))}</span></div>`;
+}
+
+function paintThumbs(root){
+  root.querySelectorAll('canvas[data-s]').forEach(c=>paint(c,S.find(x=>x.id==c.dataset.s),2));
+}
+
+let tag='', ytTimer=null;
+function disc(){
+  const rawQ = $('#q').value.trim();
+  const q = rawQ.toLowerCase();
+  const tags=[...new Set(S.flatMap(s=>s.cap.match(/#\w+/g)||[]))];
+  $('#chips').innerHTML=['All',...tags].map(t=>`<button class="chip ${(t==='All'&&!tag)||t===tag?'on':''}" data-t="${t}">${t}</button>`).join('');
+  $('#qx').hidden=!q;
+
+  const cnt={};S.forEach(s=>(s.cap.match(/#\w+/g)||[]).forEach(t=>cnt[t]=(cnt[t]||0)+s.likes));
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,5),us=Object.keys(U).filter(u=>q&&u.includes(q)),home=!q&&!tag;
+  $('#trend').innerHTML=(home?'<b class="sec">Trending</b>'+top.map(t=>`<div class="tr" data-t="${t}">${I.search}<span>${t}</span><em>${fmt(cnt[t])}</em></div>`).join('')+'<b class="sec">Explore</b>':'')+us.map(u=>`<div class="row" data-u="${u}" style="cursor:pointer"><div class="av" style="background:hsl(${U[u]},55%,45%)">${u[0].toUpperCase()}</div><p><b>@${u}</b><br><small>${fmt(S.filter(s=>s.u===u).reduce((a,s)=>a+s.likes,0))} likes</small></p></div>`).join('');
+
+  if (rawQ.length >= 2) {
+    clearTimeout(ytTimer);
+    $('#dgrid').innerHTML='<p style="color:var(--mut);grid-column:1/-1;padding:12px 0">Searching YouTube...</p>';
+    ytTimer = setTimeout(async () => {
+      try {
+        const res = await fetch('https://onrender.com' + encodeURIComponent(rawQ));
+        const data = await res.json();
+        if (!data.success || !data.videos || !data.videos.length) {
+          $('#dgrid').innerHTML='<p style="color:var(--mut);grid-column:1/-1">No YouTube results.</p>';
+          return;
+        }
+        data.videos.forEach(v => {
+          const id = 'yt_' + v.videoId;
+          const handle = (v.channel || 'youtube').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16) || 'youtube';
+          if (!(handle in U)) U[handle] = Math.floor(Math.random() * 360);
+          if (!S.find(x => x.id === id)) {
+            S.unshift({
+              id,
+              yt: v.videoId,
+              thumb: v.thumbnail,
+              u: handle,
+              cap: decodeEntities(v.title) + ' #youtube',
+              sty: 'wave',
+              hue: U[handle],
+              likes: Math.floor(Math.random() * 900) + 100,
+              cc: 0,
+              cm: []
+            });
+          }
+        });
+        const ytItems = data.videos.map(v => S.find(x => x.id === 'yt_' + v.videoId)).filter(Boolean);
+        $('#dgrid').innerHTML = ytItems.map(thumb).join('');
+      } catch (err) {
+        $('#dgrid').innerHTML='<p style="color:var(--mut);grid-column:1/-1">Could not reach server.</p>';
+      }
+    }, 450);
+    return;
+  }
+
+  const l=S.filter(s=>(!tag||s.cap.includes(tag))&&(!q||(s.cap+s.u).toLowerCase().includes(q)));
+  $('#dgrid').innerHTML=l.map(thumb).join('')||'<p style="color:var(--mut)">No results.</p>';
+  paintThumbs($('#dgrid'));
+}
+$('#q').oninput=disc;
+
+ function openShort(id){go('home');tab='fy';$$('.top button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='fy'));renderFeed();const k=$$('.card').findIndex(c=>c.dataset.id==id);if(k>=0)goTo(k,true)}
 document.addEventListener('click',e=>{const t=e.target.closest('.th');if(t)openShort(t.dataset.i)});
 let pt='mine';function me(){const l=pt==='mine'?S.filter(s=>s.u==='you'):S.filter(s=>st.liked[s.id]);$('#mgrid').innerHTML=l.map(thumb).join('')||'<p style="color:var(--mut);grid-column:1/-1;padding:20px 0">Nothing here yet.</p>';paintThumbs($('#mgrid'));$('#sf').textContent=new Set(S.filter(s=>followed(s.u)).map(s=>s.u)).size;$('#sl').textContent=Object.keys(st.liked).length}
 $$('[data-pt]').forEach(b=>b.onclick=()=>{pt=b.dataset.pt;$$('[data-pt]').forEach(x=>x.classList.toggle('on',x===b));me()});
