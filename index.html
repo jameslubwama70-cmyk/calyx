@@ -3,7 +3,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Loop – Shorts</title>
 <style>
-:root{--bg:#fff;--fg:#111;--mut:#666;--card:#f2f2f5;--line:#ddd;--acc:#ff2d6f;color-scheme:light}
+/* Default Laptop View: Vertical Video (9:16) */
+/* Standard 9:16 Shorts Container on Laptop/Desktop */
+#app-container.layout-vertical {
+  height: 85vh;          /* Fits comfortably inside the laptop screen */
+  max-height: 760px;     /* Caps the size on very tall monitors */
+  aspect-ratio: 9 / 16;  /* Forces exact standard Shorts proportions */
+  width: auto;           /* Automatically calculates width (~427px at 760px tall) */
+  margin: 20px auto;
+  transition: all 0.3s ease;
+}
+
+/* Keep the iframe filling the exact 9:16 box */
+#video-wrapper, #video-player {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+ 
+ :root{--bg:#fff;--fg:#111;--mut:#666;--card:#f2f2f5;--line:#ddd;--acc:#ff2d6f;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b10;--fg:#f5f5f7;--mut:#9a9aa5;--card:#1a1a22;--line:#2a2a34;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0b0b10;--fg:#f5f5f7;--mut:#9a9aa5;--card:#1a1a22;--line:#2a2a34;color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -63,7 +83,14 @@ input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px
 #toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
 #toast.on{opacity:1}
 </style></head><body>
-<div id="app" data-v="home">
+<div id="app-container" class="layout-vertical">
+  <div id="video-wrapper">
+    <iframe id="video-player" src="YOUR_VIDEO_URL" frameborder="0" allowfullscreen></iframe>
+  </div>
+</div>
+
+ 
+ <div id="app" data-v="home">
  <div class="view on" id="v-home"><div class="top"><button data-tab="fy" class="on">For You</button><button data-tab="fl">Following</button></div><div id="feed"></div><div id="pbar"><i></i></div><button id="mute"></button><button id="srch">⌕</button><div id="pz"></div><div class="rail" id="rail"></div></div>
  <div class="view" id="v-disc"><div class="pad"><div class="sbar"><span id="qi"></span><input id="q" placeholder="Search" autocomplete="off"><button id="qx" hidden>✕</button></div><div class="chips" id="chips"></div><div id="trend"></div><div class="grid" id="dgrid"></div></div></div>
  <div class="view" id="v-new"><div class="pad"><h2>Create a short</h2><div class="prev"><canvas id="pc" width="270" height="480"></canvas><video id="pvid" playsinline muted loop style="display:none"></video></div>
@@ -80,7 +107,19 @@ input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px
  <div id="toast"></div>
 </div>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const video = document.getElementById('video-player');
+const container = document.getElementById('app-container');
+
+video.addEventListener('loadedmetadata', () => {
+  if (video.videoWidth > video.videoHeight) {
+    container.className = 'layout-widescreen';
+  } else {
+    container.className = 'layout-vertical';
+  }
+});
+
+ 
+ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
  const P=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -342,11 +381,36 @@ $('#rail').onclick=e=>{
   else if(a==='prof')openProf(s.u);
 };
 
- function openProf(u){if(u==='you')return go('me');const l=S.filter(s=>s.u===u),lk=l.reduce((a,s)=>a+s.likes,0),f=st.fol[u];$('#pf').dataset.u=u;$('#pf').innerHTML=`<button class="chip" data-act="back">‹ Back</button><div style="text-align:center;padding-top:6px"><div class="av" style="background:hsl(${U[u]??260},60%,45%);width:96px;height:96px;font-size:36px;margin:0 auto 10px;border:0;color:#fff">${esc(u[0].toUpperCase())}</div><h2 style="margin:0">@${esc(u)}</h2><small style="color:var(--mut)">Creator</small></div><div class="stats"><div><b>${fmt(lk*3)}</b><small>Followers</small></div><div><b>${l.length}</b><small>Shorts</small></div><div><b>${fmt(lk)}</b><small>Likes</small></div></div><div style="text-align:center;margin-bottom:14px"><button class="btn ${f?'alt':''}" data-act="pf">${f?'Following':'Follow'}</button></div><div class="grid" id="pg">${l.map(thumb).join('')}</div>`;paintThumbs($('#pg'));go('prof')}
-$('#pf').onclick=e=>{const a=e.target.closest('[data-act]');if(!a)return;const u=$('#pf').dataset.u;if(a.dataset.act==='back')go('home');if(a.dataset.act==='pf'){if(st.fol[u])delete st.fol[u];else st.fol[u]=1;save();openProf(u)}};
-function resetNew(){nvid=null;const v=$('#pvid');v.removeAttribute('src');v.style.display='none';$('#pc').style.display='';$('#nsty').style.display='';$('#nhue').style.display='';$('#nfile').value=''}
-$('#nfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>30e6)return toast('Max 30 MB');const r=new FileReader();r.onload=()=>{nvid=r.result;const v=$('#pvid');v.src=nvid;v.style.display='block';v.play().catch(()=>{});$('#pc').style.display='none';$('#nsty').style.display='none';$('#nhue').style.display='none';toast('Video ready')};r.readAsDataURL(f)};
-const API_BASE = 'https://naivora-v3q6.onrender.com';
+ function openProf(u) {
+  if (u === 'you') return go('me');
+  const l = S.filter(s => s.u === u);
+  const lk = l.reduce((a, s) => a + s.likes, 0);
+  const f = st.fol[u];
+  const hue = U[u] != null ? U[u] : 260;
+
+  $('#pf').dataset.u = u;
+  $('#pf').innerHTML =
+    '<button class="chip" data-act="back">‹ Back</button>' +
+    '<div style="text-align:center;padding-top:6px">' +
+      '<div class="av" style="background:hsl(' + hue + ',60%,45%);width:96px;height:96px;font-size:36px;margin:0 auto 10px;border:0;color:#fff">' + esc(u[0].toUpperCase()) + '</div>' +
+      '<h2 style="margin:0">@' + esc(u) + '</h2>' +
+      '<small style="color:var(--mut)">Creator</small>' +
+    '</div>' +
+    '<div class="stats">' +
+      '<div><b>' + fmt(lk * 3) + '</b><small>Followers</small></div>' +
+      '<div><b>' + l.length + '</b><small>Shorts</small></div>' +
+      '<div><b>' + fmt(lk) + '</b><small>Likes</small></div>' +
+    '</div>' +
+    '<div style="text-align:center;margin-bottom:14px">' +
+      '<button class="btn ' + (f ? 'alt' : '') + '" data-act="pf">' + (f ? 'Following' : 'Follow') + '</button>' +
+    '</div>' +
+    '<div class="grid" id="pg">' + l.map(thumb).join('') + '</div>';
+
+  paintThumbs($('#pg'));
+  go('prof');
+}
+
+ const API_BASE = 'https://naivora-v3q6.onrender.com';
 
 async function loadYouTubeShorts(query = 'trending shorts') {
   try {
