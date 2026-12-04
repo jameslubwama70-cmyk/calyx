@@ -123,8 +123,18 @@ bars(c,w,h,t,H){const n=18,bw=w/n;for(let i=0;i<n;i++){const v=(Math.sin(t*4+i*.
 function paint(cv,s,t){const c=cv.getContext('2d'),w=cv.width,h=cv.height,g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,`hsl(${s.hue},60%,12%)`);g.addColorStop(1,`hsl(${s.hue+40},60%,22%)`);c.fillStyle=g;c.fillRect(0,0,w,h);D[s.sty](c,w,h,t,s.hue)}
 const fmt=n=>n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'K':n;
 let tab='fy',active=null,paused=false,T0=performance.now(),cur=null;
+function card(s){
+  const h=U[s.u]??260,L=st.liked[s.id],SV=st.saved&&st.saved[s.id],lk=s.likes+(L?1:0),tg=esc(s.cap).replace(/#\w+/g,m=>`<b class="tg" data-act="tag" data-t="${m}">${m}</b>`);
+  const media = s.yt
+    ? `<iframe src="https://youtube.com{esc(s.yt)}?autoplay=1&mute=1&loop=1&playlist=${esc(s.yt)}&controls=0&playsinline=1&rel=0" style="width:100%;height:100%;border:0;pointer-events:none" allow="autoplay; encrypted-media"></iframe>`
+    : (s.vid
+        ? `<video src="${s.vid}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`
+        : '<canvas width="270" height="480"></canvas>');
+  return `<section class="card" data-id="${s.id}">${media}<div class="shade"></div>
+    <div class="info"><div class="ch" data-act="prof"><div class="av" style="background:hsl(${h},60%,45%)">${esc(s.u[0].toUpperCase())}</div><b>@${esc(s.u)}</b></div><p>${tg}</p><small>♫ original sound – ${esc(s.u)}</small></div>
+    <div class="rail"><button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(lk)}</button><button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button><button data-act="save" class="${SV?'saved':''}"><i>${I.save}</i>${SV?'Saved':'Save'}</button><button data-act="share"><i>${I.share}</i>Share</button><button data-act="remix"><i>${I.remix}</i>Remix</button><div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div></div></section>`;
+}
 
- function card(s){const h=U[s.u]??260,L=st.liked[s.id],SV=st.saved&&st.saved[s.id],lk=s.likes+(L?1:0),f=st.fol[s.u],tg=esc(s.cap).replace(/#\w+/g,m=>`<b class="tg" data-act="tag" data-t="${m}">${m}</b>`);
 return `<section class="card" data-id="${s.id}">${s.vid?`<video src="${s.vid}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`:'<canvas width="270" height="480"></canvas>'}<div class="shade"></div>
 <div class="info"><div class="ch" data-act="prof"><div class="av" style="background:hsl(${h},60%,45%)">${esc(s.u[0].toUpperCase())}</div><b>@${esc(s.u)}</b></div><p>${tg}</p><small>♫ original sound – ${esc(s.u)}</small></div>
 <div class="rail"><button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(lk)}</button><button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button><button data-act="save" class="${SV?'saved':''}"><i>${I.save}</i>${SV?'Saved':'Save'}</button><button data-act="share"><i>${I.share}</i>Share</button><button data-act="remix"><i>${I.remix}</i>Remix</button><div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div></div></section>`}
@@ -228,5 +238,37 @@ $('#rail').onclick=e=>{
 $('#pf').onclick=e=>{const a=e.target.closest('[data-act]');if(!a)return;const u=$('#pf').dataset.u;if(a.dataset.act==='back')go('home');if(a.dataset.act==='pf'){if(st.fol[u])delete st.fol[u];else st.fol[u]=1;save();openProf(u)}};
 function resetNew(){nvid=null;const v=$('#pvid');v.removeAttribute('src');v.style.display='none';$('#pc').style.display='';$('#nsty').style.display='';$('#nhue').style.display='';$('#nfile').value=''}
 $('#nfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>30e6)return toast('Max 30 MB');const r=new FileReader();r.onload=()=>{nvid=r.result;const v=$('#pvid');v.src=nvid;v.style.display='block';v.play().catch(()=>{});$('#pc').style.display='none';$('#nsty').style.display='none';$('#nhue').style.display='none';toast('Video ready')};r.readAsDataURL(f)};
-renderFeed();
+const API_BASE = 'https://YOUR_RENDER_BACKEND_URL';
+
+async function loadYouTubeShorts(query = 'shorts trending') {
+  try {
+    const res = await fetch(`${API_BASE}/api/youtube/search?q=${encodeURIComponent(query)}`);
+    const data = await res.json();
+    if (!data.success || !Array.isArray(data.videos)) return;
+
+    const ytShorts = data.videos.map((v, i) => ({
+      id: 'yt_' + v.videoId,
+      yt: v.videoId,
+      u: (v.channel || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'creator',
+      cap: v.title + ' #shorts',
+      sty: STY[i % STY.length],
+      hue: (i * 55) % 360,
+      likes: 1200 + i * 340,
+      cm: [],
+      cc: 24 + i * 5
+    }));
+
+    // Replace canvas demos or put YouTube Shorts at the top of the feed
+    S = [...ytShorts, ...S];
+    renderFeed();
+  } catch (err) {
+    console.error('YouTube fetch error:', err);
+    toast('Could not load YouTube Shorts');
+  }
+}
+
+// Call it when the app starts
+loadYouTubeShorts('funny shorts');
+
+ renderFeed();
 </script></body></html>
