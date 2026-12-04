@@ -24,7 +24,9 @@ nav .plus b{background:linear-gradient(90deg,#25f4ee,var(--acc));color:#fff;bord
 .rail{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:13px}
 .rail button{background:none;border:0;color:#fff;font-size:12px;cursor:pointer;text-align:center}
 .rail button i{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 3px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);font-style:normal;font-size:22px}
-.rail .liked i{background:#fff;color:var(--acc)}.disc{width:40px;height:40px;border-radius:50%;border:8px solid #111;outline:2px solid #fff;animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.rail .saved i{background:#fff}.rail .saved i svg{fill:#face15}
+
+ .rail .liked i{background:#fff;color:var(--acc)}.disc{width:40px;height:40px;border-radius:50%;border:8px solid #111;outline:2px solid #fff;animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid #fff;position:relative;font-size:18px}
 .fol{position:absolute;bottom:-9px;left:13px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;line-height:20px;text-align:center;border:0}
 #pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#fff4;z-index:4;cursor:pointer}#pbar::before{content:"";position:absolute;left:0;right:0;top:-14px;height:16px}#pbar i{display:block;height:100%;background:#fff;width:0}
@@ -78,9 +80,26 @@ input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const P=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,TH='M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z';
-const I={like:P(TH),dis:P(TH).replace('<svg','<svg style="transform:rotate(180deg)"'),cm:P('M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z'),share:P('M14 9V3l8 8-8 8v-6c-6 0-10 2-12 7 1-7 5-13 12-13z'),remix:P('M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z'),search:P('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'),home:P('M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'),inbox:P('M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z'),user:P('M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'),plus:P('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'),play:P('M8 5v14l11-7z'),vol:P('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'),mute:P('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z')};
-const followed=u=>st.fol[u];
+
+ const P=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const I={
+  like:P('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'),
+  cm:P('M12 3C6.48 3 2 6.92 2 11.75c0 2.58 1.28 4.9 3.32 6.51L4.5 21.5l3.78-1.57c1.18.37 2.43.57 3.72.57 5.52 0 10-3.92 10-8.75S17.52 3 12 3zm-4 9.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm4 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm4 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z'),
+  save:P('M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z'),
+  share:P('M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z'),
+  remix:P('M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z'),
+  search:P('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'),
+  home:P('M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'),
+  inbox:P('M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z'),
+  user:P('M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'),
+  plus:P('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'),
+  play:P('M8 5v14l11-7z'),
+  vol:P('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'),
+  mute:P('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z')
+};
+
+
+ const followed=u=>st.fol[u];
 const STY=['waves','particles','rings','retro','warp','bars'];
 const U={nova:200,pixel:320,echo:160,zen:50,blaze:15,luna:270};
 const mk=(id,u,cap,sty,hue,l,c)=>({id,u,cap,sty,hue,likes:l,cm:[{u:'luna',t:'This is so smooth 😍'},{u:'blaze',t:'Replay #'+c}],cc:c});
@@ -89,7 +108,7 @@ mk(3,'echo','Ripples in time #rings #satisfying','rings',160,15300,402),mk(4,'bl
 mk(5,'zen','Hyperspace jump 🚀 #space #warp','warp',50,6700,88),mk(6,'luna','Bass drop visual #music #bars','bars',270,31200,980),
 mk(7,'nova','Ocean loop #waves #asmr','waves',170,5400,64),mk(8,'pixel','Confetti storm #particles #party','particles',45,9900,150),
 mk(9,'echo','Hypnotic circles #rings #focus','rings',290,7200,97),mk(10,'blaze','Outrun nights #retro #80s','retro',330,18800,300)];
-let st={liked:{},fol:{nova:1},mine:[],cm:{}};
+let st={liked:{},saved:{},fol:{nova:1},mine:[],cm:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('loop1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('loop1',JSON.stringify(st))}catch(e){}};
 st.mine.forEach(m=>S.unshift(m));
@@ -104,7 +123,12 @@ bars(c,w,h,t,H){const n=18,bw=w/n;for(let i=0;i<n;i++){const v=(Math.sin(t*4+i*.
 function paint(cv,s,t){const c=cv.getContext('2d'),w=cv.width,h=cv.height,g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,`hsl(${s.hue},60%,12%)`);g.addColorStop(1,`hsl(${s.hue+40},60%,22%)`);c.fillStyle=g;c.fillRect(0,0,w,h);D[s.sty](c,w,h,t,s.hue)}
 const fmt=n=>n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'K':n;
 let tab='fy',active=null,paused=false,T0=performance.now(),cur=null;
-function card(s){const h=U[s.u]??260,L=st.liked[s.id],X=st.dis&&st.dis[s.id],lk=s.likes+(L?1:0),f=st.fol[s.u],tg=esc(s.cap).replace(/#\w+/g,m=>`<b class="tg" data-act="tag" data-t="${m}">${m}</b>`);
+
+ function card(s){const h=U[s.u]??260,L=st.liked[s.id],SV=st.saved&&st.saved[s.id],lk=s.likes+(L?1:0),f=st.fol[s.u],tg=esc(s.cap).replace(/#\w+/g,m=>`<b class="tg" data-act="tag" data-t="${m}">${m}</b>`);
+return `<section class="card" data-id="${s.id}">${s.vid?`<video src="${s.vid}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`:'<canvas width="270" height="480"></canvas>'}<div class="shade"></div>
+<div class="info"><div class="ch" data-act="prof"><div class="av" style="background:hsl(${h},60%,45%)">${esc(s.u[0].toUpperCase())}</div><b>@${esc(s.u)}</b></div><p>${tg}</p><small>♫ original sound – ${esc(s.u)}</small></div>
+<div class="rail"><button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(lk)}</button><button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button><button data-act="save" class="${SV?'saved':''}"><i>${I.save}</i>${SV?'Saved':'Save'}</button><button data-act="share"><i>${I.share}</i>Share</button><button data-act="remix"><i>${I.remix}</i>Remix</button><div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div></div></section>`}
+
 return `<section class="card" data-id="${s.id}">${s.vid?`<video src="${s.vid}" loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`:'<canvas width="270" height="480"></canvas>'}<div class="shade"></div>
 <div class="info"><div class="ch" data-act="prof"><div class="av" style="background:hsl(${h},60%,45%)">${esc(s.u[0].toUpperCase())}</div><b>@${esc(s.u)}</b></div><p>${tg}</p><small>♫ original sound – ${esc(s.u)}</small></div>
 <div class="rail"><button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(lk)}</button><button data-act="dis" class="${X?'liked':''}"><i>${I.dis}</i>Dislike</button><button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button><button data-act="share"><i>${I.share}</i>Share</button><button data-act="remix"><i>${I.remix}</i>Remix</button><div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div></div></section>`}
@@ -161,11 +185,46 @@ function note(f,ty,v,d){const o=AC.createOscillator(),g=AC.createGain();o.type=t
 function vsync(){const hm=$('#v-home').classList.contains('on');$$('#feed video').forEach(v=>{const on=hm&&active&&active.contains(v)&&!paused;v.muted=muted;if(on)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});else v.pause()})}
 function sound(){clearInterval(seq);vsync();const hm=$('#v-home').classList.contains('on');$('#pz').classList.toggle('on',!!(paused&&active&&hm));if(!AC||muted||paused||!active||!hm)return;const s=S.find(x=>x.id==active.dataset.id);if(!s||s.vid)return;const sc=[0,2,4,7,9,12,9,7],base=130.8*Math.pow(2,(s.hue%12)/12),sp={waves:360,particles:200,rings:300,retro:230,warp:170,bars:150}[s.sty]||250;stp=0;seq=setInterval(()=>{note(base*Math.pow(2,(sc[(stp*3+(s.id%5))%8]+(s.sty==='retro'?-12:0))/12),'triangle',.18,.3);if(stp%4===0)note(base/2,'sine',.3,.5);if(s.sty==='bars'&&stp%2===0)note(60,'square',.12,.08);stp++},sp)}
 ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(!AC){aud();sound()}},{passive:true}));
-$('#pz').innerHTML=I.play;$('#mute').innerHTML=I.vol;$('#mute').onclick=()=>{muted=!muted;$('#mute').innerHTML=muted?I.mute:I.vol;aud();sound();toast(muted?'Muted':'Sound on')};
-function rail(){const R=$('#rail'),s=active&&S.find(x=>x.id==active.dataset.id);if(!s){R.innerHTML='';return}const L=st.liked[s.id],X=st.dis&&st.dis[s.id],f=st.fol[s.u]||s.u==='you';
-R.innerHTML=`<div class="rav" data-act="prof"><div class="av" style="background:hsl(${U[s.u]??260},60%,45%)">${esc(s.u[0].toUpperCase())}</div>${f?'':'<button class="fol" data-act="fol">+</button>'}</div><button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(s.likes+(L?1:0))}</button><button data-act="dis" class="${X?'liked':''}"><i>${I.dis}</i>Dislike</button><button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button><button data-act="share"><i>${I.share}</i>Share</button><button data-act="remix"><i>${I.remix}</i>Remix</button><div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div>`}
-$('#rail').onclick=e=>{const b=e.target.closest('[data-act]');if(!b||!active)return;const s=S.find(x=>x.id==active.dataset.id),a=b.dataset.act;if(a==='like')like(s);else if(a==='dis'){st.dis=st.dis||{};if(st.dis[s.id])delete st.dis[s.id];else st.dis[s.id]=1;save();rail()}else if(a==='cm')openCm(s);else if(a==='share'){try{navigator.clipboard.writeText(location.href.split('#')[0]+' – '+s.cap)}catch(x){}toast('Link copied')}else if(a==='remix'){go('new');$('#ncap').value='Remix of @'+s.u+': '+s.cap;$('#nsty').value=s.sty;$('#nhue').value=s.hue}else if(a==='fol'){st.fol[s.u]=1;save();toast('Following @'+s.u);rail()}else if(a==='prof')openProf(s.u)};
-function openProf(u){if(u==='you')return go('me');const l=S.filter(s=>s.u===u),lk=l.reduce((a,s)=>a+s.likes,0),f=st.fol[u];$('#pf').dataset.u=u;$('#pf').innerHTML=`<button class="chip" data-act="back">‹ Back</button><div style="text-align:center;padding-top:6px"><div class="av" style="background:hsl(${U[u]??260},60%,45%);width:96px;height:96px;font-size:36px;margin:0 auto 10px;border:0;color:#fff">${esc(u[0].toUpperCase())}</div><h2 style="margin:0">@${esc(u)}</h2><small style="color:var(--mut)">Creator</small></div><div class="stats"><div><b>${fmt(lk*3)}</b><small>Followers</small></div><div><b>${l.length}</b><small>Shorts</small></div><div><b>${fmt(lk)}</b><small>Likes</small></div></div><div style="text-align:center;margin-bottom:14px"><button class="btn ${f?'alt':''}" data-act="pf">${f?'Following':'Follow'}</button></div><div class="grid" id="pg">${l.map(thumb).join('')}</div>`;paintThumbs($('#pg'));go('prof')}
+
+ $('#pz').innerHTML=I.play;$('#mute').innerHTML=I.vol;$('#mute').onclick=()=>{muted=!muted;$('#mute').innerHTML=muted?I.mute:I.vol;aud();sound();toast(muted?'Muted':'Sound on')};
+function rail(){
+  const R=$('#rail'),s=active&&S.find(x=>x.id==active.dataset.id);
+  if(!s){R.innerHTML='';return}
+  const L=st.liked[s.id],SV=st.saved&&st.saved[s.id],f=st.fol[s.u]||s.u==='you';
+  R.innerHTML=`
+    <div class="rav" data-act="prof">
+      <div class="av" style="background:hsl(${U[s.u]??260},60%,45%)">${esc(s.u[0].toUpperCase())}</div>
+      ${f?'':'<button class="fol" data-act="fol">+</button>'}
+    </div>
+    <button data-act="like" class="${L?'liked':''}"><i>${I.like}</i>${fmt(s.likes+(L?1:0))}</button>
+    <button data-act="cm"><i>${I.cm}</i>${fmt(s.cc+(st.cm[s.id]||[]).length)}</button>
+    <button data-act="save" class="${SV?'saved':''}"><i>${I.save}</i>${SV?'Saved':'Save'}</button>
+    <button data-act="share"><i>${I.share}</i>Share</button>
+    <button data-act="remix"><i>${I.remix}</i>Remix</button>
+    <div class="disc" style="background:conic-gradient(hsl(${s.hue},80%,55%),hsl(${s.hue+90},80%,45%),hsl(${s.hue},80%,55%))"></div>`;
+}
+
+$('#rail').onclick=e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b||!active)return;
+  const s=S.find(x=>x.id==active.dataset.id),a=b.dataset.act;
+  if(a==='like')like(s);
+  else if(a==='save'){
+    st.saved=st.saved||{};
+    if(st.saved[s.id])delete st.saved[s.id];
+    else st.saved[s.id]=1;
+    save();
+    toast(st.saved[s.id]?'Saved to bookmarks':'Removed from saved');
+    rail();
+  }
+  else if(a==='cm')openCm(s);
+  else if(a==='share'){try{navigator.clipboard.writeText(location.href.split('#')[0]+' – '+s.cap)}catch(x){}toast('Link copied')}
+  else if(a==='remix'){go('new');$('#ncap').value='Remix of @'+s.u+': '+s.cap;$('#nsty').value=s.sty;$('#nhue').value=s.hue}
+  else if(a==='fol'){st.fol[s.u]=1;save();toast('Following @'+s.u);rail()}
+  else if(a==='prof')openProf(s.u);
+};
+
+ function openProf(u){if(u==='you')return go('me');const l=S.filter(s=>s.u===u),lk=l.reduce((a,s)=>a+s.likes,0),f=st.fol[u];$('#pf').dataset.u=u;$('#pf').innerHTML=`<button class="chip" data-act="back">‹ Back</button><div style="text-align:center;padding-top:6px"><div class="av" style="background:hsl(${U[u]??260},60%,45%);width:96px;height:96px;font-size:36px;margin:0 auto 10px;border:0;color:#fff">${esc(u[0].toUpperCase())}</div><h2 style="margin:0">@${esc(u)}</h2><small style="color:var(--mut)">Creator</small></div><div class="stats"><div><b>${fmt(lk*3)}</b><small>Followers</small></div><div><b>${l.length}</b><small>Shorts</small></div><div><b>${fmt(lk)}</b><small>Likes</small></div></div><div style="text-align:center;margin-bottom:14px"><button class="btn ${f?'alt':''}" data-act="pf">${f?'Following':'Follow'}</button></div><div class="grid" id="pg">${l.map(thumb).join('')}</div>`;paintThumbs($('#pg'));go('prof')}
 $('#pf').onclick=e=>{const a=e.target.closest('[data-act]');if(!a)return;const u=$('#pf').dataset.u;if(a.dataset.act==='back')go('home');if(a.dataset.act==='pf'){if(st.fol[u])delete st.fol[u];else st.fol[u]=1;save();openProf(u)}};
 function resetNew(){nvid=null;const v=$('#pvid');v.removeAttribute('src');v.style.display='none';$('#pc').style.display='';$('#nsty').style.display='';$('#nhue').style.display='';$('#nfile').value=''}
 $('#nfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>30e6)return toast('Max 30 MB');const r=new FileReader();r.onload=()=>{nvid=r.result;const v=$('#pvid');v.src=nvid;v.style.display='block';v.play().catch(()=>{});$('#pc').style.display='none';$('#nsty').style.display='none';$('#nhue').style.display='none';toast('Video ready')};r.readAsDataURL(f)};
