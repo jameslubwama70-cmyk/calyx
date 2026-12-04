@@ -136,6 +136,7 @@ function card(s){
 }
 
 
+
 function renderFeed(keep){const list=S.filter(s=>tab==='fy'||followed(s.u));$('#feed').innerHTML=list.length?list.map(card).join(''):'<div style="height:100%;display:grid;place-items:center;text-align:center;padding:30px;color:#fffa">Follow creators with the + on their avatar.</div>';goTo(keep?idx:0,true)}
 const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){active=e.target;T0=performance.now();paused=false}}),{threshold:[.6]});
 function loop(now){if(active&&!paused&&$('#v-home').classList.contains('on')){const s=S.find(x=>x.id==active.dataset.id),t=(now-T0)/1000;if(s&&s.vid){const v=active.querySelector('video');if(v&&v.duration)$('#pbar i').style.width=(v.currentTime/v.duration*100)+'%'}else if(s){paint(active.querySelector('canvas'),s,t);$('#pbar i').style.width=((t%8)/8*100)+'%'}}requestAnimationFrame(loop)}
@@ -187,8 +188,9 @@ function disc(){
     $('#dgrid').innerHTML='<p style="color:var(--mut);grid-column:1/-1;padding:12px 0">Searching YouTube...</p>';
     ytTimer = setTimeout(async () => {
       try {
-        const res = await fetch('https://onrender.com' + encodeURIComponent(rawQ));
-        const data = await res.json();
+       const res = await fetch('https://naivora-v3q6.onrender.com/api/youtube/search?q=' + encodeURIComponent(rawQ));
+ 
+       const data = await res.json();
         if (!data.success || !data.videos || !data.videos.length) {
           $('#dgrid').innerHTML='<p style="color:var(--mut);grid-column:1/-1">No YouTube results.</p>';
           return;
